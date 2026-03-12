@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WanderNest 🪺 — Pan India Tours</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════
+   DESIGN SYSTEM
+══════════════════════════════════════════ */
+:root{
+  --ink:#0c1a10; --ink2:#3a5244; --ink3:#6b8c7a;
+  --forest:#1b5e3b; --leaf:#27864f; --leafLight:#d6ede2;
+  --earth:#c2612a; --gold:#c9941a; --sky:#1a5f8a;
+  --sand:#f7f3ec; --cream:#fffdf8; --white:#fff;
+  --border:#dde8e1; --borderDark:#b8d0c4;
+  --r:16px; --shadow:0 6px 28px rgba(12,26,16,.09);
+  --shadowHover:0 14px 48px rgba(12,26,16,.16);
+  --API:http://localhost:5000;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--sand);color:var(--ink);min-height:100vh}
+
+/* ── NAVBAR ── */
+#navbar{position:fixed;inset:0 0 auto;z-index:900;height:66px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 5%;gap:24px}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;color:var(--forest);cursor:pointer;white-space:nowrap}
+.nav-logo b{color:var(--earth)}
+.nav-spacer{flex:1}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-btn{padding:8px 15px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.87rem;font-weight:600;cursor:pointer;border:none;background:none;color:var(--ink2);transition:.18s}
+.nav-btn:hover{background:var(--leafLight);color:var(--forest)}
+.nav-btn.active{color:var(--forest);background:var(--leafLight)}
+.nav-cta{background:var(--forest);color:#fff!important;padding:9px 20px;border-radius:10px}
+.nav-cta:hover{background:var(--leaf)!important;transform:translateY(-1px)}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:66px;animation:fadeUp .28s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO ── */
+#hero-section{min-height:calc(100vh - 66px);background:linear-gradient(155deg,#0c1a10 0%,#1b5e3b 50%,#2a7a52 100%);display:flex;align-items:center;padding:60px 5%;position:relative;overflow:hidden}
+#hero-section::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ccircle cx='40' cy='40' r='1' fill='white' fill-opacity='.04'/%3E%3C/svg%3E")}
+.hero-inner{position:relative;z-index:1;max-width:680px}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;padding:7px 16px;border-radius:30px;font-size:.78rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:22px;backdrop-filter:blur(8px)}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,6.5vw,5.5rem);font-weight:700;color:#fff;line-height:1.04;margin-bottom:18px}
+.hero-title i{font-style:italic;color:#9dd4b4}
+.hero-sub{font-size:1.05rem;color:rgba(255,255,255,.78);line-height:1.75;max-width:520px;margin-bottom:36px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-hero{padding:13px 30px;border-radius:12px;font-family:'Outfit',sans-serif;font-size:.97rem;font-weight:700;cursor:pointer;transition:.2s;border:none}
+.btn-white{background:#fff;color:var(--forest)}
+.btn-white:hover{background:var(--leafLight);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.hero-numbers{display:flex;gap:36px;margin-top:52px}
+.hero-num{color:#fff}
+.hero-num-val{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;display:block;line-height:1}
+.hero-num-label{font-size:.74rem;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* ── REGIONS ── */
+.regions-strip{background:var(--cream);padding:52px 5%}
+.sec-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--earth);margin-bottom:8px}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,4vw,2.8rem);font-weight:700;margin-bottom:12px}
+.sec-sub{color:var(--ink2);font-size:.95rem;line-height:1.7;max-width:500px}
+.regions-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:32px}
+.region-card{padding:22px 16px;border-radius:14px;cursor:pointer;transition:.25s;text-align:center;border:2px solid transparent}
+.region-card:hover,.region-card.active{transform:translateY(-3px);box-shadow:var(--shadowHover);border-color:currentColor}
+.region-icon{font-size:2rem;margin-bottom:8px}
+.region-name{font-weight:700;font-size:.9rem;margin-bottom:4px}
+.region-count{font-size:.74rem;opacity:.7}
+
+/* ── SEARCH BAR ── */
+.search-wrap{background:var(--white);padding:36px 5%;border-bottom:1px solid var(--border)}
+.search-title{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;text-align:center;margin-bottom:20px}
+.search-bar{display:flex;align-items:center;background:var(--sand);border:2px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);flex-wrap:wrap}
+.search-bar input,.search-bar select{flex:1;min-width:140px;padding:14px 18px;border:none;background:transparent;font-family:'Outfit',sans-serif;font-size:.92rem;outline:none;color:var(--ink)}
+.search-bar .divider{width:1px;height:28px;background:var(--borderDark)}
+.search-bar .search-go{padding:10px 24px;background:var(--forest);color:#fff;border:none;font-family:'Outfit',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;margin:6px;border-radius:9px;transition:.18s}
+.search-bar .search-go:hover{background:var(--leaf)}
+.cat-pills{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.cat-pill{padding:7px 16px;border-radius:30px;border:1.5px solid var(--border);background:var(--white);font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:.18s;color:var(--ink2)}
+.cat-pill:hover,.cat-pill.active{background:var(--forest);color:#fff;border-color:var(--forest)}
+
+/* ── TOUR CARDS ── */
+.tours-section{padding:52px 5%}
+.tours-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.tour-card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;transition:.28s;cursor:pointer}
+.tour-card:hover{box-shadow:var(--shadowHover);transform:translateY(-4px)}
+.tour-thumb{height:200px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--forest),var(--sky))}
+.tour-thumb img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.tour-card:hover .tour-thumb img{transform:scale(1.06)}
+.thumb-region{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);color:#fff;padding:4px 11px;border-radius:20px;font-size:.7rem;font-weight:700;backdrop-filter:blur(6px)}
+.thumb-feat{position:absolute;top:12px;right:12px;background:var(--gold);color:#fff;padding:4px 9px;border-radius:20px;font-size:.7rem;font-weight:800}
+.tour-body{padding:18px}
+.tour-cat{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--earth);margin-bottom:5px}
+.tour-name{font-family:'Cormorant Garamond',serif;font-size:1.12rem;font-weight:700;line-height:1.3;margin-bottom:7px}
+.tour-loc{font-size:.8rem;color:var(--ink2);margin-bottom:10px}
+.tour-pills{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tour-pill{font-size:.7rem;background:var(--sand);color:var(--ink2);padding:3px 9px;border-radius:20px}
+.ai-badge{background:var(--leafLight);color:var(--forest);font-weight:700;border:1px solid var(--borderDark)}
+.tour-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:13px}
+.price-from{font-size:.7rem;color:var(--ink3)}
+.price-amt{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--forest)}
+.price-pp{font-size:.7rem;color:var(--ink3)}
+.foot-btns{display:flex;gap:6px}
+.btn-wish{padding:7px;background:var(--sand);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.95rem;transition:.18s}
+.btn-wish:hover,.btn-wish.active{background:#fee2e2;border-color:#fca5a5}
+.btn-book{padding:8px 16px;background:var(--forest);color:#fff;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:.18s}
+.btn-book:hover{background:var(--leaf)}
+
+/* ── AI OPTIMIZER ── */
+.ai-wrap{margin:0 5% 52px;background:linear-gradient(145deg,#0c1a10,#1b5e3b);border-radius:22px;padding:52px;position:relative;overflow:hidden}
+.ai-wrap::before{content:'🤖';position:absolute;right:48px;top:50%;transform:translateY(-50%);font-size:7rem;opacity:.07;pointer-events:none}
+.ai-wrap h2{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;color:#fff;margin-bottom:10px}
+.ai-wrap p{color:rgba(255,255,255,.72);max-width:560px;line-height:1.7;margin-bottom:28px}
+.ai-form{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.ai-inp{padding:13px 15px;border-radius:10px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-family:'Outfit',sans-serif;font-size:.9rem;outline:none;width:100%}
+.ai-inp::placeholder{color:rgba(255,255,255,.38)}
+.ai-inp:focus{border-color:rgba(255,255,255,.38);background:rgba(255,255,255,.12)}
+.ai-inp option{background:#1b5e3b}
+.btn-ai-run{padding:13px 28px;background:var(--gold);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn-ai-run:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(201,148,26,.45)}
+.ai-results{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.ai-result-item{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ai-result-info h4{color:#fff;font-weight:700;margin-bottom:4px}
+.ai-result-info p{color:rgba(255,255,255,.6);font-size:.8rem}
+.ai-trend{font-size:.75rem;margin-top:5px;font-weight:600}
+.trend-rising{color:#fca5a5} .trend-falling{color:#86efac} .trend-stable{color:#93c5fd}
+.ai-score-box{text-align:center;flex-shrink:0}
+.ai-score-val{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--gold);display:block}
+.ai-score-lbl{font-size:.68rem;color:rgba(255,255,255,.5)}
+
+/* ── WHY ── */
+.why-section{background:var(--cream);padding:52px 5%}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px}
+.why-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:26px 20px;transition:.2s}
+.why-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.why-icon{font-size:2.2rem;margin-bottom:12px}
+.why-title{font-family:'Cormorant Garamond',serif;font-size:1.08rem;font-weight:700;margin-bottom:8px}
+.why-desc{font-size:.82rem;color:var(--ink2);line-height:1.65}
+.why-desc b{color:var(--earth)}
+
+/* ── DASHBOARD ── */
+.dash-wrap{padding:36px 5%;max-width:1100px;margin:0 auto}
+.dash-hello{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;margin-bottom:4px}
+.dash-sub{color:var(--ink2);font-size:.9rem;margin-bottom:28px}
+.dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+.dash-stat{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:22px}
+.ds-icon{font-size:1.6rem;margin-bottom:8px}
+.ds-val{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--forest)}
+.ds-label{font-size:.8rem;color:var(--ink2);margin-top:3px}
+.booking-list{display:flex;flex-direction:column;gap:14px}
+.booking-item{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}
+.b-thumb{width:76px;height:62px;border-radius:10px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--forest),var(--sky))}
+.b-thumb img{width:100%;height:100%;object-fit:cover}
+.b-info{flex:1}
+.b-info h4{font-weight:700;margin-bottom:3px;font-size:.95rem}
+.b-info p{font-size:.8rem;color:var(--ink2)}
+.b-meta{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.tag{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700}
+.tag.confirmed{background:#dcfce7;color:#166534}
+.tag.pending{background:#fef9c3;color:#854d0e}
+.tag.cancelled{background:#fee2e2;color:#991b1b}
+.tag.completed{background:#dbeafe;color:#1e40af}
+.b-ref{font-size:.72rem;color:var(--ink3);margin-top:4px}
+.btn-cancel-bk{padding:7px 14px;background:#fee2e2;color:#991b1b;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer}
+.empty-box{text-align:center;padding:56px;color:var(--ink2)}
+.empty-icon{font-size:3rem;margin-bottom:12px}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:990;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px);animation:fadeUp .2s}
+.modal{background:var(--white);border-radius:20px;padding:36px;width:100%;max-width:440px;position:relative;max-height:90vh;overflow-y:auto}
+.modal.wide{max-width:520px}
+.modal-close{position:absolute;top:14px;right:14px;background:var(--sand);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;line-height:1}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:700;margin-bottom:4px}
+.modal .sub{color:var(--ink2);font-size:.87rem;margin-bottom:22px}
+.auth-tabs{display:flex;background:var(--sand);border-radius:11px;padding:3px;margin-bottom:20px}
+.auth-tab{flex:1;padding:9px;text-align:center;border-radius:9px;cursor:pointer;font-size:.85rem;font-weight:700;border:none;background:none;color:var(--ink2);transition:.18s}
+.auth-tab.active{background:var(--white);color:var(--forest);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.75rem;font-weight:700;color:var(--ink2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'Outfit',sans-serif;font-size:.9rem;outline:none;transition:.18s;background:var(--white);color:var(--ink)}
+.field input:focus,.field select:focus{border-color:var(--forest);box-shadow:0 0 0 3px rgba(27,94,59,.1)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-full{width:100%;padding:13px;background:var(--forest);color:#fff;border:none;border-radius:11px;font-family:'Outfit',sans-serif;font-size:.97rem;font-weight:700;cursor:pointer;transition:.18s;margin-top:4px}
+.btn-full:hover{background:var(--leaf)}
+.err-box{background:#fef2f2;color:#991b1b;padding:9px 13px;border-radius:8px;font-size:.82rem;margin-bottom:12px;border:1px solid #fecaca}
+.demo-hint{text-align:center;margin-top:12px;font-size:.78rem;color:var(--ink2);background:var(--leafLight);padding:8px;border-radius:8px}
+
+/* Booking modal */
+.booking-head{display:flex;gap:12px;background:var(--sand);border-radius:11px;padding:12px;margin-bottom:18px;align-items:center}
+.booking-head-img{width:72px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--forest),var(--sky))}
+.booking-head-img img{width:100%;height:100%;object-fit:cover}
+.booking-head h4{font-weight:700;font-size:.93rem;margin-bottom:3px}
+.booking-head p{font-size:.77rem;color:var(--ink2)}
+.price-box{background:var(--leafLight);border-radius:10px;padding:12px;margin:12px 0;font-size:.85rem}
+.price-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.price-row.total{font-weight:800;font-size:.97rem;border-top:1px solid var(--borderDark);padding-top:8px;margin-top:4px;color:var(--forest)}
+.ai-notice{background:var(--leafLight);border-left:3px solid var(--forest);border-radius:8px;padding:9px 13px;font-size:.78rem;color:var(--forest);margin-bottom:14px;font-weight:600}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:26px;right:26px;background:var(--forest);color:#fff;padding:13px 20px;border-radius:12px;font-size:.9rem;font-weight:700;z-index:9999;box-shadow:0 8px 28px rgba(27,94,59,.4);display:none;animation:fadeUp .3s}
+
+/* ── LOADING ── */
+.loading{display:flex;align-items:center;gap:10px;padding:60px;justify-content:center;color:var(--ink2)}
+.spin{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--forest);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── FOOTER ── */
+footer{background:var(--ink);color:rgba(255,255,255,.65);text-align:center;padding:44px 5%}
+.foot-logo{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;color:#fff;margin-bottom:8px}
+footer p{font-size:.85rem;max-width:440px;margin:0 auto 16px;line-height:1.7}
+.foot-links{display:flex;justify-content:center;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.foot-links a{color:rgba(255,255,255,.55);text-decoration:none;font-size:.82rem;cursor:pointer}
+.foot-links a:hover{color:#fff}
+.foot-copy{font-size:.74rem;opacity:.4}
+
+@media(max-width:860px){
+  .regions-grid{grid-template-columns:repeat(3,1fr)}
+  .ai-form{grid-template-columns:1fr 1fr}
+  .why-grid{grid-template-columns:1fr 1fr}
+  .dash-stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .regions-grid{grid-template-columns:repeat(2,1fr)}
+  .ai-form{grid-template-columns:1fr}
+  .hero-numbers{gap:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="showPage('home')">🪺 Wander<b>Nest</b></div>
+  <div class="nav-spacer"></div>
+  <div class="nav-links" id="nav-links">
+    <button class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showPage('tours')">Pan India Tours</button>
+    <button class="nav-btn" id="nav-mytrips" onclick="showPage('dashboard')" style="display:none">My Trips</button>
+    <button class="nav-btn nav-cta" id="nav-login-btn" onclick="openAuth('login')">Sign In</button>
+    <button class="nav-btn" id="nav-logout-btn" onclick="doLogout()" style="display:none">Logout</button>
+  </div>
+</nav>
+
+<!-- ══ PAGE: HOME ═══════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section id="hero-section">
+    <div class="hero-inner">
+      <div class="hero-pill">🇮🇳 #1 Pan India Travel Platform</div>
+      <h1 class="hero-title">Discover <i>Incredible</i><br/>India with Heart</h1>
+      <p class="hero-sub">From snow-capped Himalayas to Kerala's backwaters, Rajasthan's deserts to Northeast India's misty forests — WanderNest curates the best of Bharat for every budget.</p>
+      <div class="hero-actions">
+        <button class="btn-hero btn-white" onclick="showPage('tours')">Explore Pan India Tours →</button>
+        <button class="btn-hero btn-ghost" onclick="document.getElementById('ai-section').scrollIntoView({behavior:'smooth'})">✨ AI Budget Optimizer</button>
+      </div>
+      <div class="hero-numbers">
+        <div class="hero-num"><span class="hero-num-val">28+</span><span class="hero-num-label">States Covered</span></div>
+        <div class="hero-num"><span class="hero-num-val">50K+</span><span class="hero-num-label">Happy Travelers</span></div>
+        <div class="hero-num"><span class="hero-num-val">₹6K</span><span class="hero-num-label">Tours From</span></div>
+        <div class="hero-num"><span class="hero-num-val">13</span><span class="hero-num-label">Curated Packages</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGIONS -->
+  <section class="regions-strip">
+    <div class="sec-eyebrow">Explore By Region</div>
+    <div class="sec-title">Pan India — All 6 Regions</div>
+    <div class="sec-sub">Every corner of India is a universe. Pick your zone and start exploring.</div>
+    <div class="regions-grid" id="regions-grid"></div>
+  </section>
+
+  <!-- FEATURED TOURS -->
+  <section class="tours-section">
+    <div class="sec-eyebrow">Handpicked For You</div>
+    <div class="sec-title" style="margin-bottom:6px">Featured Packages</div>
+    <div class="sec-sub" style="margin-bottom:28px">Our most loved, reviewed and booked tours across India.</div>
+    <div class="tours-grid" id="featured-grid"><div class="loading"><div class="spin"></div>Loading tours...</div></div>
+    <div style="text-align:center;margin-top:32px">
+      <button class="btn-hero btn-white" style="background:var(--forest);color:#fff;padding:13px 32px" onclick="showPage('tours')">View All 13 Tours →</button>
+    </div>
+  </section>
+
+  <!-- AI OPTIMIZER -->
+  <div id="ai-section" style="padding:0 0 52px">
+    <div class="ai-wrap">
+      <h2>🤖 AI Budget Optimizer</h2>
+      <p>Our AI analyzes your budget, destination & travel month — then recommends the best package and tells you if prices will <b style="color:#86efac">rise or fall</b> in the next 7 days. No other platform does this.</p>
+      <div class="ai-form">
+        <input class="ai-inp" id="ai-dest" placeholder="Destination (e.g. Goa, Kerala)"/>
+        <input class="ai-inp" id="ai-budget" type="number" placeholder="Total budget (₹)"/>
+        <input class="ai-inp" id="ai-travelers" type="number" placeholder="Travelers" value="2" min="1"/>
+        <select class="ai-inp" id="ai-month">
+          <option value="0">January</option><option value="1">February</option>
+          <option value="2">March</option><option value="3">April</option>
+          <option value="4">May</option><option value="5">June</option>
+          <option value="6">July</option><option value="7">August</option>
+          <option value="8">September</option><option value="9">October</option>
+          <option value="10">November</option><option value="11">December</option>
+        </select>
+      </div>
+      <button class="btn-ai-run" onclick="runAI()">✨ Optimize My Trip</button>
+      <div class="ai-results" id="ai-results"></div>
+    </div>
+  </div>
+
+  <!-- WHY WANDERNEST -->
+  <section class="why-section">
+    <div style="text-align:center">
+      <div class="sec-eyebrow">Why WanderNest?</div>
+      <div class="sec-title" style="margin-bottom:6px">Better Than <span style="color:var(--earth)">MakeMyTrip</span></div>
+      <div class="sec-sub" style="margin:0 auto 0">We don't just show options — we make the decision for you.</div>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon">🤖</div><div class="why-title">AI Price Oracle</div><div class="why-desc">Predicts if prices will <b>rise or fall</b> in 7 days. MMT just shows prices. We tell you when to click Buy.</div></div>
+      <div class="why-card"><div class="why-icon">🇮🇳</div><div class="why-title">True Pan India</div><div class="why-desc">All 28 states. Northeast India, tribal circuits, Central India treated as <b>first-class</b> destinations.</div></div>
+      <div class="why-card"><div class="why-icon">💰</div><div class="why-title">Budget Optimizer</div><div class="why-desc">Enter budget once. We calculate best package, budget type <b>(Budget/Mid/Luxury)</b> and group cost.</div></div>
+      <div class="why-card"><div class="why-icon">✅</div><div class="why-title">Expert Curated</div><div class="why-desc">Every tour is <b>expert-verified</b>. Fixed itineraries. Transparent inclusions. No random agent spam.</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-logo">🪺 WanderNest</div>
+    <p>India's smartest travel companion — AI-powered insights, curated Pan India packages, honest pricing.</p>
+    <div class="foot-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('tours')">Tours</a>
+      <a onclick="openAuth('register')">Register</a>
+      <a>About</a><a>Contact</a><a>Privacy</a>
+    </div>
+    <div class="foot-copy">© 2026 WanderNest. Made with ❤️ for Incredible India 🇮🇳</div>
+  </footer>
+</div>
+
+<!-- ══ PAGE: TOURS ══════════════════════════════ -->
+<div class="page" id="page-tours">
+  <div class="search-wrap">
+    <div class="search-title">Pan India Tour Packages</div>
+    <div class="search-bar">
+      <input id="search-q" placeholder="🔍 Search destination, state, tour..." oninput="filterTours()"/>
+      <div class="divider"></div>
+      <select id="filter-region" onchange="filterTours()">
+        <option value="">All Regions</option>
+        <option>North India</option><option>South India</option>
+        <option>West India</option><option>East India</option>
+        <option>Northeast India</option><option>Central India</option>
+      </select>
+      <div class="divider"></div>
+      <select id="sort-by" onchange="filterTours()">
+        <option value="">Featured</option>
+        <option value="price_asc">Price ↑</option>
+        <option value="price_desc">Price ↓</option>
+        <option value="rating">Top Rated</option>
+      </select>
+      <button class="search-go" onclick="fetchTours()">Search</button>
+    </div>
+    <div class="cat-pills" id="cat-pills">
+      <button class="cat-pill active" onclick="setCat(this,'')">All</button>
+      <button class="cat-pill" onclick="setCat(this,'Adventure')">🏔️ Adventure</button>
+      <button class="cat-pill" onclick="setCat(this,'Beach')">🏖️ Beach</button>
+      <button class="cat-pill" onclick="setCat(this,'Heritage')">🏯 Heritage</button>
+      <button class="cat-pill" onclick="setCat(this,'Hill Station')">⛰️ Hill Station</button>
+      <button class="cat-pill" onclick="setCat(this,'Wildlife')">🐅 Wildlife</button>
+      <button class="cat-pill" onclick="setCat(this,'Spiritual')">🛕 Spiritual</button>
+      <button class="cat-pill" onclick="setCat(this,'Luxury')">👑 Luxury</button>
+    </div>
+  </div>
+  <section class="tours-section">
+    <div id="tours-count" style="color:var(--ink2);font-size:.88rem;font-weight:600;margin-bottom:18px"></div>
+    <div class="tours-grid" id="tours-grid"><div class="loading"><div class="spin"></div>Loading tours...</div></div>
+  </section>
+</div>
+
+<!-- ══ PAGE: DASHBOARD ══════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="dash-wrap">
+    <div class="dash-hello" id="dash-hello">Welcome back!</div>
+    <div class="dash-sub">Your WanderNest travel dashboard</div>
+    <div class="dash-stats" id="dash-stats"></div>
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;margin-bottom:16px">My Bookings</h3>
+    <div id="dash-bookings"><div class="loading"><div class="spin"></div>Loading bookings...</div></div>
+    <div id="dash-wishlist"></div>
+  </div>
+</div>
+
+<!-- ══ AUTH MODAL ══════════════════════════════ -->
+<div class="overlay" id="auth-overlay" style="display:none" onclick="closeOverlay(event,'auth-overlay')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeOverlay(null,'auth-overlay')">✕</button>
+    <h2 id="auth-title">Welcome back</h2>
+    <p class="sub" id="auth-sub">Sign in to access your trips</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</button>
+    </div>
+    <div id="auth-err" style="display:none" class="err-box"></div>
+    <div id="auth-form-login">
+      <div class="field"><label>Email</label><input id="l-email" type="email" placeholder="you@email.com" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <div class="field"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="btn-full" onclick="doLogin()">Sign In →</button>
+      <div class="demo-hint">🔑 Demo: <b>test@wandernest.com</b> / password123</div>
+    </div>
+    <div id="auth-form-register" style="display:none">
+      <div class="field-row">
+        <div class="field"><label>Full Name</label><input id="r-name" placeholder="Rahul Sharma"/></div>
+        <div class="field"><label>Email</label><input id="r-email" type="email" placeholder="you@email.com"/></div>
+      </div>
+      <div class="field"><label>Password (min 6 chars)</label><input id="r-pass" type="password" placeholder="••••••••"/></div>
+      <div class="field-row">
+        <div class="field"><label>Phone</label><input id="r-phone" placeholder="+91 XXXXX XXXXX"/></div>
+        <div class="field"><label>City</label><input id="r-city" placeholder="Varanasi"/></div>
+      </div>
+      <button class="btn-full" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BOOKING MODAL ═══════════════════════════ -->
+<div class="overlay" id="booking-overlay" style="display:none" onclick="closeOverlay(event,'booking-overlay')">
+  <div class="modal wide" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeOverlay(null,'booking-overlay')">✕</button>
+    <h2>Book Your Trip</h2>
+    <p class="sub">One step away from your dream vacation!</p>
+    <div id="booking-form-wrap"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT — connects to backend
+══════════════════════════════════════════════ -->
+<script>
+// ─── CONFIG ─────────────────────────────────────────
+// 🔌 This is where the frontend talks to the backend
+const API_BASE = 'http://localhost:5000/api';
+
+// ─── LOCAL STATE ─────────────────────────────────────
+let allTours = [];
+let selectedCat = '';
+let currentBookingTour = null;
+let wishlist = JSON.parse(localStorage.getItem('wn_wishlist') || '[]');
+
+// ─── AUTH HELPERS ────────────────────────────────────
+function getToken()   { return localStorage.getItem('wn_token'); }
+function getUser()    { return JSON.parse(localStorage.getItem('wn_user') || 'null'); }
+function isLoggedIn() { return !!getToken(); }
+
+// ─── API CALL WRAPPER ────────────────────────────────
+// Every call to the backend goes through this function
+// It automatically attaches the JWT token if logged in
+async function api(path, method = 'GET', body = null) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = getToken();
+  if (token) headers['Authorization'] = `Bearer ${token}`;  // 🔑 JWT attached here
+
+  const res = await fetch(API_BASE + path, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : null,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Request failed');
+  return data;
+}
+
+// ─── REGIONS DATA ────────────────────────────────────
+const REGIONS = [
+  {name:'North India',   icon:'🏔️', color:'#1b5e3b', bg:'#d6ede2'},
+  {name:'South India',   icon:'🌴', color:'#1a5f8a', bg:'#dbeafe'},
+  {name:'West India',    icon:'🏜️', color:'#c2612a', bg:'#fde8d8'},
+  {name:'East India',    icon:'🐯', color:'#7c3aed', bg:'#ede9fe'},
+  {name:'Northeast India',icon:'🌿',color:'#0891b2', bg:'#cffafe'},
+  {name:'Central India', icon:'🦁', color:'#d97706', bg:'#fef3c7'},
+];
+
+// ─── RENDER REGIONS ──────────────────────────────────
+function renderRegions() {
+  const el = document.getElementById('regions-grid');
+  if (!el) return;
+  el.innerHTML = REGIONS.map(r => `
+    <div class="region-card" style="background:${r.bg};color:${r.color}" onclick="goToRegion('${r.name}')">
+      <div class="region-icon">${r.icon}</div>
+      <div class="region-name">${r.name}</div>
+      <div class="region-count">${allTours.filter(t=>t.region===r.name).length} tours</div>
+    </div>`).join('');
+}
+
+// ─── FETCH TOURS FROM BACKEND ────────────────────────
+async function fetchTours(params = {}) {
+  try {
+    const q = new URLSearchParams(params).toString();
+    const data = await api('/tours' + (q ? '?' + q : ''));
+    allTours = data.tours || [];
+    renderFeatured();
+    renderTours(allTours);
+    renderRegions();
+    document.getElementById('tours-count').textContent = `${allTours.length} tour${allTours.length !== 1 ? 's' : ''} found`;
+  } catch (err) {
+    // If backend is offline, use fallback data
+    console.warn('Backend offline, using fallback data');
+    useFallbackTours();
+  }
+}
+
+// ─── FALLBACK (when backend is offline) ──────────────
+function useFallbackTours() {
+  allTours = FALLBACK_TOURS;
+  renderFeatured();
+  renderTours(allTours);
+  renderRegions();
+  document.getElementById('tours-count').textContent = `${allTours.length} tours found (offline mode)`;
+}
+
+// ─── RENDER FEATURED (home page) ─────────────────────
+function renderFeatured() {
+  const el = document.getElementById('featured-grid');
+  if (!el) return;
+  const featured = allTours.filter(t => t.featured).slice(0, 6);
+  el.innerHTML = featured.length ? featured.map(buildTourCard).join('') : '<p style="color:var(--ink2)">No tours found.</p>';
+}
+
+// ─── RENDER TOURS LIST ────────────────────────────────
+function renderTours(tours) {
+  const el = document.getElementById('tours-grid');
+  if (!el) return;
+  el.innerHTML = tours.length ? tours.map(buildTourCard).join('') : `<div class="empty-box"><div class="empty-icon">🗺️</div><p>No tours found. Try different filters.</p></div>`;
+  document.getElementById('tours-count').textContent = `${tours.length} tour${tours.length !== 1 ? 's' : ''} found`;
+}
+
+// ─── BUILD TOUR CARD HTML ────────────────────────────
+function buildTourCard(t) {
+  const id = t.tourId || t.id;
+  const inWish = wishlist.includes(id);
+  const price = t.price?.budget || t.price_budget || 0;
+  const trend = t.ai?.trend || 'stable';
+  return `<div class="tour-card">
+    <div class="tour-thumb">
+      <img src="${t.img}" alt="${t.title}" loading="lazy" onerror="this.style.opacity=0"/>
+      <div class="thumb-region">${t.region}</div>
+      ${t.featured ? '<div class="thumb-feat">⭐ Featured</div>' : ''}
+    </div>
+    <div class="tour-body">
+      <div class="tour-cat">${t.category}</div>
+      <div class="tour-name">${t.title}</div>
+      <div class="tour-loc">📍 ${t.destination}, ${t.state}</div>
+      <div class="tour-pills">
+        <span class="tour-pill">🕐 ${t.days}D/${t.nights}N</span>
+        <span class="tour-pill">⭐ ${t.rating}</span>
+        <span class="tour-pill ai-badge">🤖 ${trend === 'rising' ? 'Price Rising ⚠️' : trend === 'falling' ? 'Price Falling ✅' : 'Stable 📊'}</span>
+      </div>
+      <div class="tour-foot">
+        <div>
+          <div class="price-from">Starting from</div>
+          <div class="price-amt">₹${Number(price).toLocaleString('en-IN')}</div>
+          <div class="price-pp">per person</div>
+        </div>
+        <div class="foot-btns">
+          <button class="btn-wish ${inWish ? 'active' : ''}" onclick="toggleWish(${id},this)">${inWish ? '❤️' : '🤍'}</button>
+          <button class="btn-book" onclick="openBooking(${id})">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── FILTER TOURS ─────────────────────────────────────
+function filterTours() {
+  const q      = document.getElementById('search-q')?.value?.toLowerCase() || '';
+  const region = document.getElementById('filter-region')?.value || '';
+  const sort   = document.getElementById('sort-by')?.value || '';
+
+  let filtered = allTours.filter(t => {
+    if (region && t.region !== region) return false;
+    if (selectedCat && t.category !== selectedCat) return false;
+    if (q && !t.title.toLowerCase().includes(q) && !t.destination.toLowerCase().includes(q) && !t.state.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (sort === 'price_asc')  filtered.sort((a,b) => (a.price?.midRange||0) - (b.price?.midRange||0));
+  if (sort === 'price_desc') filtered.sort((a,b) => (b.price?.midRange||0) - (a.price?.midRange||0));
+  if (sort === 'rating')     filtered.sort((a,b) => b.rating - a.rating);
+
+  renderTours(filtered);
+}
+
+function setCat(btn, cat) {
+  selectedCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterTours();
+}
+
+function goToRegion(region) {
+  showPage('tours');
+  document.getElementById('filter-region').value = region;
+  filterTours();
+}
+
+// ─── WISHLIST ─────────────────────────────────────────
+function toggleWish(id, btn) {
+  if (!isLoggedIn()) { openAuth('login'); return; }
+  const idx = wishlist.indexOf(id);
+  if (idx > -1) { wishlist.splice(idx, 1); btn.textContent = '🤍'; btn.classList.remove('active'); }
+  else { wishlist.push(id); btn.textContent = '❤️'; btn.classList.add('active'); }
+  localStorage.setItem('wn_wishlist', JSON.stringify(wishlist));
+  renderDashWishlist();
+}
+
+// ─── BOOKING ──────────────────────────────────────────
+function openBooking(tourId) {
+  if (!isLoggedIn()) { openAuth('login'); return; }
+  const tour = allTours.find(t => (t.tourId || t.id) === tourId);
+  if (!tour) return;
+  currentBookingTour = tour;
+  renderBookingForm(tour);
+  document.getElementById('booking-overlay').style.display = 'flex';
+}
+
+function renderBookingForm(t) {
+  const wrap = document.getElementById('booking-form-wrap');
+  const price = t.price?.midRange || 0;
+  wrap.innerHTML = `
+    <div class="booking-head">
+      <div class="booking-head-img"><img src="${t.img}" alt="${t.title}" onerror="this.style.opacity=0"/></div>
+      <div>
+        <h4>${t.title}</h4>
+        <p>📍 ${t.destination} · ${t.days}D/${t.nights}N · ⭐ ${t.rating}</p>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Adults</label>
+        <select id="bk-adults" onchange="updateBookingPrice()">
+          ${[1,2,3,4,5,6,8,10].map(n=>`<option value="${n}" ${n===2?'selected':''}>${n} Adult${n>1?'s':''}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>Children (half price)</label>
+        <select id="bk-children" onchange="updateBookingPrice()">
+          ${[0,1,2,3,4].map(n=>`<option value="${n}">${n}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Travel Date</label><input type="date" id="bk-date" min="${new Date().toISOString().split('T')[0]}"/></div>
+      <div class="field"><label>Package Type</label>
+        <select id="bk-type" onchange="updateBookingPrice()">
+          <option value="budget">Budget — ₹${Number(t.price?.budget||0).toLocaleString('en-IN')}/person</option>
+          <option value="midRange" selected>Mid-Range — ₹${Number(t.price?.midRange||0).toLocaleString('en-IN')}/person</option>
+          <option value="luxury">Luxury — ₹${Number(t.price?.luxury||0).toLocaleString('en-IN')}/person</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Special Requests</label><input type="text" id="bk-notes" placeholder="Vegetarian meals, wheelchair, etc."/></div>
+    <div class="price-box" id="bk-price-box"></div>
+    <div class="ai-notice">🤖 AI says: <span id="bk-ai-msg">${t.ai?.msg || 'Good time to book'}</span></div>
+    <button class="btn-full" id="bk-confirm-btn" onclick="confirmBooking()">✈️ Confirm Booking</button>`;
+  updateBookingPrice();
+}
+
+function updateBookingPrice() {
+  const t = currentBookingTour;
+  if (!t) return;
+  const adults   = parseInt(document.getElementById('bk-adults')?.value || 2);
+  const children = parseInt(document.getElementById('bk-children')?.value || 0);
+  const type     = document.getElementById('bk-type')?.value || 'midRange';
+  const pp       = t.price?.[type] || 0;
+  const childPP  = Math.round(pp * 0.5);
+  const total    = pp * adults + childPP * children;
+
+  document.getElementById('bk-price-box').innerHTML = `
+    <div class="price-row"><span>${adults} Adult${adults>1?'s':''} × ₹${pp.toLocaleString('en-IN')}</span><span>₹${(pp*adults).toLocaleString('en-IN')}</span></div>
+    ${children ? `<div class="price-row"><span>${children} Child × ₹${childPP.toLocaleString('en-IN')}</span><span>₹${(childPP*children).toLocaleString('en-IN')}</span></div>` : ''}
+    <div class="price-row total"><span>Total</span><span>₹${total.toLocaleString('en-IN')}</span></div>`;
+
+  document.getElementById('bk-confirm-btn').textContent = `✈️ Confirm Booking — ₹${total.toLocaleString('en-IN')}`;
+}
+
+// ─── CONFIRM BOOKING → POST to backend ───────────────
+async function confirmBooking() {
+  const t = currentBookingTour;
+  const date = document.getElementById('bk-date')?.value;
+  if (!date) { showToast('Please select a travel date!', true); return; }
+
+  const adults   = parseInt(document.getElementById('bk-adults').value);
+  const children = parseInt(document.getElementById('bk-children').value);
+  const type     = document.getElementById('bk-type').value;
+  const notes    = document.getElementById('bk-notes').value;
+  const pp       = t.price?.[type] || 0;
+  const total    = pp * adults + Math.round(pp * 0.5) * children;
+
+  try {
+    // 🔌 POST to Express backend — JWT auto-attached by api()
+    const data = await api('/bookings', 'POST', {
+      tourId:     t.tourId || t.id,
+      travelDate: date,
+      adults,
+      children,
+      budgetType: type,
+      notes,
+      totalAmount: total,
+    });
+    closeOverlay(null, 'booking-overlay');
+    showToast(`🎉 Booked! Ref: ${data.booking?.ref}`);
+    showPage('dashboard');
+  } catch (err) {
+    showToast('Booking failed: ' + err.message, true);
+  }
+}
+
+// ─── AI OPTIMIZER → POST to backend ─────────────────
+async function runAI() {
+  const dest     = document.getElementById('ai-dest')?.value?.trim();
+  const budget   = document.getElementById('ai-budget')?.value;
+  const travelers= document.getElementById('ai-travelers')?.value || 2;
+  const month    = document.getElementById('ai-month')?.value || 0;
+
+  if (!dest || !budget) { showToast('Enter destination and budget!', true); return; }
+  if (!isLoggedIn()) { showToast('Sign in to use AI Optimizer!', true); openAuth('login'); return; }
+
+  const resultEl = document.getElementById('ai-results');
+  resultEl.innerHTML = '<div class="loading" style="padding:20px 0"><div class="spin"></div><span style="color:rgba(255,255,255,.7)">Analyzing prices...</span></div>';
+
+  try {
+    // 🔌 POST to Express backend
+    const data = await api('/tours/ai-optimizer', 'POST', {
+      destination: dest,
+      budget:   parseFloat(budget),
+      travelers:parseInt(travelers),
+      month:    parseInt(month),
+    });
+
+    if (!data.recommendations?.length) {
+      resultEl.innerHTML = '<p style="color:rgba(255,255,255,.6);padding:16px 0">No matching tours found. Try a broader search.</p>';
+      return;
+    }
+
+    resultEl.innerHTML = `
+      <div style="color:rgba(255,255,255,.7);font-size:.82rem;margin-bottom:10px">✨ ${data.aiSummary}</div>
+      ${data.recommendations.map((r, i) => `
+        <div class="ai-result-item">
+          <div class="ai-result-info">
+            <h4>${i === 0 ? '🥇 ' : ''}${r.tour.title}</h4>
+            <p>${r.tour.destination} · ${r.tour.days}D/${r.tour.nights}N · ₹${Number(r.tour.price?.[r.bestType]||0).toLocaleString('en-IN')}/person</p>
+            <div class="ai-trend trend-${r.aiInsight.trend}">${r.aiInsight.msg}</div>
+          </div>
+          <div class="ai-score-box">
+            <span class="ai-score-val">${r.score}</span>
+            <span class="ai-score-lbl">AI Score</span>
+            <button style="margin-top:8px;padding:5px 12px;background:var(--gold);color:#fff;border:none;border-radius:7px;font-size:.74rem;font-weight:700;cursor:pointer;display:block;margin-left:auto" onclick="openBooking(${r.tour.tourId||r.tour.id})">Book</button>
+          </div>
+        </div>`).join('')}`;
+  } catch (err) {
+    resultEl.innerHTML = `<p style="color:#fca5a5;padding:12px 0">Error: ${err.message}</p>`;
+  }
+}
+
+// ─── AUTH: LOGIN → POST /api/auth/login ──────────────
+async function doLogin() {
+  const email    = document.getElementById('l-email')?.value?.trim();
+  const password = document.getElementById('l-pass')?.value;
+  if (!email || !password) { showAuthErr('Email and password required'); return; }
+  try {
+    // 🔌 POST to backend, get back JWT token + user object
+    const data = await api('/auth/login', 'POST', { email, password });
+    localStorage.setItem('wn_token', data.token);   // 💾 Store JWT
+    localStorage.setItem('wn_user', JSON.stringify(data.user));
+    closeOverlay(null, 'auth-overlay');
+    updateNavAuth();
+    showToast(`Welcome back, ${data.user.name.split(' ')[0]}! 🪺`);
+    showPage('dashboard');
+  } catch (err) {
+    showAuthErr(err.message);
+  }
+}
+
+// ─── AUTH: REGISTER → POST /api/auth/register ────────
+async function doRegister() {
+  const name     = document.getElementById('r-name')?.value?.trim();
+  const email    = document.getElementById('r-email')?.value?.trim();
+  const password = document.getElementById('r-pass')?.value;
+  const phone    = document.getElementById('r-phone')?.value?.trim();
+  const city     = document.getElementById('r-city')?.value?.trim();
+  if (!name || !email || !password) { showAuthErr('Name, email & password required'); return; }
+  if (password.length < 6)          { showAuthErr('Password must be at least 6 characters'); return; }
+  try {
+    // 🔌 POST to backend — creates user in MongoDB, returns JWT
+    const data = await api('/auth/register', 'POST', { name, email, password, phone, city });
+    localStorage.setItem('wn_token', data.token);
+    localStorage.setItem('wn_user', JSON.stringify(data.user));
+    closeOverlay(null, 'auth-overlay');
+    updateNavAuth();
+    showToast(`Welcome to WanderNest, ${data.user.name.split(' ')[0]}! 🪺`);
+    showPage('dashboard');
+  } catch (err) {
+    showAuthErr(err.message);
+  }
+}
+
+// ─── LOGOUT ───────────────────────────────────────────
+function doLogout() {
+  localStorage.removeItem('wn_token');
+  localStorage.removeItem('wn_user');
+  updateNavAuth();
+  showPage('home');
+  showToast('Logged out. See you soon!');
+}
+
+// ─── DASHBOARD ────────────────────────────────────────
+async function loadDashboard() {
+  if (!isLoggedIn()) { openAuth('login'); return; }
+  const user = getUser();
+  document.getElementById('dash-hello').textContent = `Welcome back, ${user?.name?.split(' ')[0] || 'Traveler'}! 🪺`;
+
+  try {
+    // 🔌 GET /api/bookings/my — JWT auto-attached
+    const data = await api('/bookings/my');
+    const bookings = data.bookings || [];
+    const active = bookings.filter(b => b.status === 'confirmed' || b.status === 'pending').length;
+
+    document.getElementById('dash-stats').innerHTML = `
+      <div class="dash-stat"><div class="ds-icon">📅</div><div class="ds-val">${bookings.length}</div><div class="ds-label">Total Bookings</div></div>
+      <div class="dash-stat"><div class="ds-icon">✈️</div><div class="ds-val">${active}</div><div class="ds-label">Active Trips</div></div>
+      <div class="dash-stat"><div class="ds-icon">❤️</div><div class="ds-val">${wishlist.length}</div><div class="ds-label">Wishlisted</div></div>`;
+
+    if (bookings.length) {
+      document.getElementById('dash-bookings').innerHTML = `<div class="booking-list">
+        ${bookings.map(b => `
+          <div class="booking-item">
+            <div class="b-thumb"><img src="${b.tourImg||''}" alt="${b.tourTitle}" onerror="this.style.opacity=0"/></div>
+            <div class="b-info">
+              <h4>${b.tourTitle}</h4>
+              <p>📍 ${b.destination} · ${b.days || '?'}D</p>
+              <div class="b-meta">
+                <span class="tag ${b.status}">${b.status}</span>
+                <span style="font-size:.76rem;color:var(--ink2)">📅 ${new Date(b.travelDate).toLocaleDateString('en-IN')}</span>
+                <span style="font-size:.76rem;color:var(--ink2)">👥 ${b.adults + b.children} travelers</span>
+                <span style="font-size:.78rem;font-weight:700;color:var(--forest)">₹${Number(b.totalAmount).toLocaleString('en-IN')}</span>
+              </div>
+              <div class="b-ref">Ref: ${b.ref}</div>
+            </div>
+            ${b.status !== 'cancelled' ? `<button class="btn-cancel-bk" onclick="cancelBooking('${b.ref}')">Cancel</button>` : ''}
+          </div>`).join('')}
+      </div>`;
+    } else {
+      document.getElementById('dash-bookings').innerHTML = `<div class="empty-box"><div class="empty-icon">🗺️</div><p>No bookings yet. <span style="color:var(--forest);cursor:pointer;font-weight:700" onclick="showPage('tours')">Explore Pan India Tours →</span></p></div>`;
+    }
+    renderDashWishlist();
+  } catch (err) {
+    document.getElementById('dash-bookings').innerHTML = `<p style="color:var(--ink2)">Could not load bookings. Is the backend running?</p>`;
+  }
+}
+
+// ─── CANCEL BOOKING → PUT /api/bookings/:ref/cancel ──
+async function cancelBooking(ref) {
+  try {
+    // 🔌 PUT to backend — updates booking status in MongoDB
+    await api(`/bookings/${ref}/cancel`, 'PUT');
+    showToast('Booking cancelled.');
+    loadDashboard();
+  } catch (err) {
+    showToast('Cancel failed: ' + err.message, true);
+  }
+}
+
+function renderDashWishlist() {
+  const el = document.getElementById('dash-wishlist');
+  if (!el) return;
+  const tours = allTours.filter(t => wishlist.includes(t.tourId || t.id));
+  if (!tours.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;margin:28px 0 14px">My Wishlist ❤️</h3>
+    <div class="tours-grid">${tours.map(buildTourCard).join('')}</div>`;
+}
+
+// ─── NAV & MODAL HELPERS ──────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name)?.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  window.scrollTo(0, 0);
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'tours' && !allTours.length) fetchTours();
+}
+
+function openAuth(tab) {
+  document.getElementById('auth-overlay').style.display = 'flex';
+  switchTab(tab);
+}
+
+function switchTab(tab) {
+  document.getElementById('auth-form-login').style.display    = tab === 'login' ? '' : 'none';
+  document.getElementById('auth-form-register').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('auth-title').textContent = tab === 'login' ? 'Welcome back' : 'Join WanderNest';
+  document.getElementById('auth-sub').textContent   = tab === 'login' ? 'Sign in to access your trips' : 'Start exploring Incredible India';
+  hideAuthErr();
+}
+
+function closeOverlay(e, id) {
+  if (!e || e.target.classList.contains('overlay')) document.getElementById(id).style.display = 'none';
+}
+
+function showAuthErr(msg) {
+  const el = document.getElementById('auth-err');
+  el.textContent = '⚠️ ' + msg;
+  el.style.display = '';
+}
+function hideAuthErr() { document.getElementById('auth-err').style.display = 'none'; }
+
+function updateNavAuth() {
+  const loggedIn = isLoggedIn();
+  document.getElementById('nav-login-btn').style.display  = loggedIn ? 'none' : '';
+  document.getElementById('nav-logout-btn').style.display = loggedIn ? '' : 'none';
+  document.getElementById('nav-mytrips').style.display    = loggedIn ? '' : 'none';
+}
+
+let toastTimer;
+function showToast(msg, isErr = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = isErr ? '#991b1b' : 'var(--forest)';
+  el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+// ─── FALLBACK TOURS (when backend offline) ───────────
+const FALLBACK_TOURS = [
+  {tourId:1,title:'Golden Triangle Splendor',destination:'Delhi – Agra – Jaipur',state:'Rajasthan/UP',region:'North India',category:'Heritage',days:6,nights:5,price:{budget:12000,midRange:22000,luxury:45000},rating:4.8,reviews:1240,featured:true,img:'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600&q=80',ai:{trend:'rising',msg:'⚠️ Peak season!'}},
+  {tourId:2,title:'Kashmir — Heaven on Earth',destination:'Srinagar – Gulmarg',state:'J&K',region:'North India',category:'Hill Station',days:7,nights:6,price:{budget:18000,midRange:35000,luxury:70000},rating:4.9,reviews:2100,featured:true,img:'https://images.unsplash.com/photo-1609766857630-4a6b5b14c3a3?w=600&q=80',ai:{trend:'rising',msg:'⚠️ Book now!'}},
+  {tourId:3,title:'Himalayan Bliss',destination:'Manali – Spiti',state:'Himachal Pradesh',region:'North India',category:'Adventure',days:8,nights:7,price:{budget:15000,midRange:28000,luxury:55000},rating:4.9,reviews:890,featured:true,img:'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&q=80',ai:{trend:'stable',msg:'📊 Stable prices.'}},
+  {tourId:4,title:'Kerala Backwaters',destination:'Kochi – Alleppey – Munnar',state:'Kerala',region:'South India',category:'Beach',days:7,nights:6,price:{budget:14000,midRange:26000,luxury:52000},rating:4.8,reviews:1870,featured:true,img:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=600&q=80',ai:{trend:'falling',msg:'✅ Save 12%!'}},
+  {tourId:5,title:'Goa — Sun & Sand',destination:'North & South Goa',state:'Goa',region:'West India',category:'Beach',days:5,nights:4,price:{budget:8000,midRange:16000,luxury:35000},rating:4.6,reviews:3200,featured:true,img:'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600&q=80',ai:{trend:'rising',msg:'⚠️ Peak season!'}},
+  {tourId:6,title:'Rajasthan Desert Safari',destination:'Jaisalmer – Jodhpur – Udaipur',state:'Rajasthan',region:'West India',category:'Heritage',days:8,nights:7,price:{budget:16000,midRange:30000,luxury:65000},rating:4.8,reviews:1560,featured:true,img:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80',ai:{trend:'rising',msg:'⚠️ Winter peak!'}},
+  {tourId:7,title:'Meghalaya — Abode of Clouds',destination:'Shillong – Cherrapunji',state:'Meghalaya',region:'Northeast India',category:'Adventure',days:6,nights:5,price:{budget:13000,midRange:23000,luxury:45000},rating:4.9,reviews:720,featured:false,img:'https://images.unsplash.com/photo-1609340190958-12a87e1e5ef4?w=600&q=80',ai:{trend:'falling',msg:'✅ Off-peak deal!'}},
+  {tourId:8,title:'Kaziranga Wildlife',destination:'Guwahati – Kaziranga',state:'Assam',region:'Northeast India',category:'Wildlife',days:5,nights:4,price:{budget:11000,midRange:20000,luxury:40000},rating:4.7,reviews:540,featured:false,img:'https://images.unsplash.com/photo-1550681560-af9bc1cb339e?w=600&q=80',ai:{trend:'stable',msg:'📊 Consistent.'}},
+  {tourId:9,title:'Sundarbans Expedition',destination:'Sundarbans Delta',state:'West Bengal',region:'East India',category:'Wildlife',days:3,nights:2,price:{budget:6000,midRange:12000,luxury:24000},rating:4.5,reviews:430,featured:false,img:'https://images.unsplash.com/photo-1549366021-119453228ae3?w=600&q=80',ai:{trend:'stable',msg:'📊 Book early!'}},
+  {tourId:10,title:'Darjeeling & Sikkim',destination:'Darjeeling – Gangtok',state:'W.Bengal/Sikkim',region:'East India',category:'Hill Station',days:7,nights:6,price:{budget:12000,midRange:22000,luxury:44000},rating:4.7,reviews:1050,featured:false,img:'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=600&q=80',ai:{trend:'rising',msg:'⚠️ Spring surge!'}},
+  {tourId:11,title:'Coorg Coffee Trails',destination:'Coorg – Wayanad',state:'Karnataka/Kerala',region:'South India',category:'Adventure',days:5,nights:4,price:{budget:10000,midRange:18000,luxury:36000},rating:4.7,reviews:760,featured:false,img:'https://images.unsplash.com/photo-1594818379496-da1e345b0ded?w=600&q=80',ai:{trend:'stable',msg:'📊 Any time.'}},
+  {tourId:12,title:'MP Tiger Land',destination:'Kanha – Bandhavgarh',state:'Madhya Pradesh',region:'Central India',category:'Wildlife',days:7,nights:6,price:{budget:18000,midRange:32000,luxury:65000},rating:4.8,reviews:890,featured:false,img:'https://images.unsplash.com/photo-1562016600-ece13e8ba570?w=600&q=80',ai:{trend:'rising',msg:'⚠️ Tiger season!'}},
+  {tourId:13,title:'Tamil Nadu Temples',destination:'Chennai – Madurai – Kanyakumari',state:'Tamil Nadu',region:'South India',category:'Spiritual',days:8,nights:7,price:{budget:13000,midRange:22000,luxury:42000},rating:4.6,reviews:980,featured:false,img:'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=600&q=80',ai:{trend:'stable',msg:'📊 Great value!'}},
+];
+
+// ─── INIT ─────────────────────────────────────────────
+updateNavAuth();
+fetchTours(); // Try to load from backend on page load
+</script>
+</body>
+</html>
